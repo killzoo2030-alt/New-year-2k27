@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كل عام وأنت بخير 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--gold:#e8c15a;--pale:#fff3c4;--deep:#9a6b12;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at 50% 45%,#2a1d05 0%,#0b0701 45%,#000 75%);overflow:hidden;font-family:Cairo,Tahoma,sans-serif;font-weight:700;color:var(--pale)}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px;text-align:center}
+h1,p{opacity:0;transition:opacity 1.6s,transform 1.6s;transform:scale(.85)}
+.on h1,.say p{opacity:1;transform:none}
+main:not(.say) #again{visibility:hidden}
+h1{direction:ltr;font:700 clamp(4rem,28vw,15rem)/1.2 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;background:linear-gradient(110deg,var(--deep) 20%,var(--gold) 38%,#fff 50%,var(--gold) 62%,var(--deep) 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.5s linear infinite;filter:drop-shadow(0 0 18px #e8c15a66)}
+p{font-size:clamp(1.7rem,7.5vw,3.4rem);line-height:1.8;max-width:18em;color:#fff;text-shadow:0 2px 6px #000,0 0 18px #000;transition-delay:.2s}
+@keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
+button{font:700 1.15rem Cairo,Tahoma,sans-serif;border:1px solid var(--gold);border-radius:99px;padding:10px 30px;cursor:pointer;background:#000c;color:var(--pale)}
+button:focus-visible{outline:3px solid #fff}
+#start{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--gold);color:#000;font-size:1.4rem;box-shadow:0 0 30px #e8c15a99}
+[hidden]{display:none}
+body::after{content:"";position:fixed;inset:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));border:1px solid var(--gold);outline:1px solid #e8c15a66;outline-offset:-8px;pointer-events:none}
+h1::after{content:"";display:block;width:min(60vw,320px);height:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.say p{color:var(--pale);padding:0 14px}
+#start,#again{background:linear-gradient(135deg,#9a6b12,#f6dc8a 45%,#fff3c4 55%,#b88620);color:#1a1000;border:1px solid #fff3c4;box-shadow:0 0 0 4px #000,0 0 0 5px var(--gold),0 8px 30px #e8c15a55}
+#again{min-height:48px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main id="m">
+<h1>2027</h1>
+<p>كل عام وأنت أجمل حوبار في العالم 😍</p>
+<button id="again">أعد الاحتفال</button>
+</main>
+<button id="start">اضغط لتبدأ المفاجأة</button>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),m=document.getElementById('m'),start=document.getElementById('start');
+let W,H,sparks=[],rockets=[],dust=[],timers=[],ac,master;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+size();addEventListener('resize',size);
+const colors=['#ffd76a','#ff5d73','#5ee7ff','#b78cff','#7dff9b','#ffffff'];
+function launch(){rockets.push({x:W*(.1+Math.random()*.8),y:H,ty:H*(.1+Math.random()*.35),col:colors[Math.random()*colors.length|0]})}
+function burst(r){for(let i=0;i<150;i++){const a=Math.random()*6.283,s=5.5*Math.sqrt(1-Math.random()**2)+Math.random()*.4;sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.7+Math.random()*.4,col:r.col})}}
+for(let i=0;i<60;i++)dust.push({x:Math.random(),y:Math.random(),v:.0006+Math.random()*.0018,r:1+Math.random()*3,p:Math.random()*6});
+let last=0;
+function frame(t){
+ const k=Math.min((t-last)/16.7,3)||1;last=t;
+ x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.16)';x.fillRect(0,0,W,H);x.lineCap='round';
+ x.globalCompositeOperation='lighter';
+ rockets=rockets.filter(r=>{const py=r.y;r.y-=Math.max(3,(r.y-r.ty)*.045)*k;x.strokeStyle='#ffe9b0';x.lineWidth=1.6;x.beginPath();x.moveTo(r.x,py+8);x.lineTo(r.x,r.y);x.stroke();if(r.y<=r.ty){burst(r);return false}return true});
+ sparks=sparks.filter(s=>{const px=s.x,py=s.y;s.x+=s.vx*k;s.y+=s.vy*k;s.vx*=.965**k;s.vy=s.vy*.965**k+.05*k;s.life-=.012*k;x.globalAlpha=Math.max(Math.min(s.life,1),0)*(s.life<.35&&Math.random()<.4?.2:1);x.strokeStyle=s.col;x.lineWidth=1.8;x.beginPath();x.moveTo(px,py);x.lineTo(s.x,s.y);x.stroke();return s.life>0});
+ if(m.classList.contains('on'))dust.forEach(d=>{d.y=(d.y+d.v*k)%1;const X=d.x*W,Y=d.y*H,r=d.r*(1+.4*Math.sin(t/200+d.p));x.globalAlpha=.7;x.fillStyle='#e8c15a';x.beginPath();x.moveTo(X,Y-r*2);x.quadraticCurveTo(X,Y,X+r*2,Y);x.quadraticCurveTo(X,Y,X,Y+r*2);x.quadraticCurveTo(X,Y,X-r*2,Y);x.quadraticCurveTo(X,Y,X,Y-r*2);x.fill()});
+ x.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+function note(f,at,len,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g).connect(master);o.start(at);o.stop(at+len)}
+function music(){
+ if(master)master.disconnect();
+ master=ac.createGain();master.connect(ac.destination);
+ const t=ac.currentTime+.1,b=.28,f=n=>440*2**((n-69)/12);
+ const tune=[72,76,79,84,83,79,81,0,77,81,84,89,88,84,86,0,79,83,86,91,88,84,81,86,84,0,79,0,84,84,84,0];
+ const tune2=[84,0,88,86,84,0,79,0,81,0,84,83,81,0,76,0,77,79,81,84,86,0,88,86,84,88,91,0,96,0,0,0];
+ for(let r=0;r<3;r++)(r==1?tune2:tune).forEach((n,i)=>{const at=t+(r*32+i)*b;if(n){note(f(n),at,.6,.12,'triangle');note(f(n+12),at,.35,.03,'sine')}
+  if(i%4==0){const root=[48,53,55,48][i/8|0];[0,7,16].forEach(s=>note(f(root+s),at,1.1,.05,'sine'))}});
+}
+function speak(){
+ if(!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance('كل عام وأنتَ أجمل حوبار في العالم');
+ const ar=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ar'));
+ const man=ar.find(v=>/maged|majed|tarik|hamed|naayf|shakir|fahed|hamdan|\bmale/i.test(v.name));
+ u.lang='ar-SA';if(man||ar[0])u.voice=man||ar[0];u.rate=.85;u.pitch=man?.95:.7;
+ u.onstart=()=>{if(master)master.gain.value=.25};
+ u.onend=u.onerror=()=>{if(master)master.gain.value=1};
+ speechSynthesis.speak(u);
+}
+function show(){
+ timers.forEach(clearTimeout);timers=[];sparks=[];rockets=[];m.classList.remove('on');
+ const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+ for(let i=0;i<32;i++)later(launch,700+i*420);
+ later(()=>m.classList.add('on'),2200);
+ const loop=()=>{launch();later(loop,1500)};later(loop,14500);
+}
+function sound(){
+ const A=window.AudioContext||window.webkitAudioContext;
+ if(!A){speak();return}
+ ac=ac||new A();ac.resume();music();speak();
+}
+function go(){start.hidden=true;m.classList.remove('say');void m.offsetWidth;show();m.classList.add('say');sound()}
+start.onclick=go;
+document.getElementById('again').onclick=go;
+show();
+</script>
+</body>
+</html>
